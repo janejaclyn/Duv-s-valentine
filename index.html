@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Valentine Quest 💖</title>
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  background: linear-gradient(135deg, #ff758c, #ff7eb3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Arial, sans-serif;
+}
+
+.card {
+  background: white;
+  padding: 30px;
+  border-radius: 20px;
+  width: 90%;
+  max-width: 420px;
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+}
+
+h1 {
+  color: #ff3b6f;
+}
+
+button {
+  padding: 12px 25px;
+  border: none;
+  border-radius: 25px;
+  background: #ff3b6f;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  margin-top: 15px;
+}
+
+.game-area {
+  position: relative;
+  height: 250px;
+  border: 2px dashed #ffb3c6;
+  border-radius: 15px;
+  margin-top: 15px;
+  overflow: hidden;
+}
+
+#heart {
+  position: absolute;
+  font-size: 48px;
+  cursor: pointer;
+}
+
+/* Maze */
+.maze {
+  display: grid;
+  grid-template-columns: repeat(5, 50px);
+  grid-template-rows: repeat(5, 50px);
+  gap: 5px;
+  justify-content: center;
+  margin: 20px auto;
+}
+
+.cell {
+  width: 50px;
+  height: 50px;
+  background: #ffe3ec;
+}
+
+.wall {
+  background: #ff3b6f;
+}
+
+.player, .goal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card" id="card">
+  <h1>Level 1 ❤️</h1>
+  <p>Catch the heart <b>3 times</b> to unlock the next level!</p>
+  <div class="game-area" id="gameArea"></div>
+  <p id="score">Score: 0</p>
+</div>
+
+<script>
+/* ========= LEVEL 1: CLICK HEART ========= */
+let score = 0;
+const gameArea = document.getElementById("gameArea");
+
+function spawnHeart() {
+  const heart = document.createElement("div");
+  heart.id = "heart";
+  heart.textContent = "❤️";
+  heart.style.top = Math.random() * 190 + "px";
+  heart.style.left = Math.random() * 300 + "px";
+
+  heart.onclick = () => {
+    score++;
+    document.getElementById("score").textContent = "Score: " + score;
+    heart.remove();
+    if (score >= 3) {
+      loadMaze();
+    } else {
+      spawnHeart();
+    }
+  };
+
+  gameArea.appendChild(heart);
+}
+
+spawnHeart();
+
+/* ========= LEVEL 2: MAZE ========= */
+const mazeLayout = [
+  "P0001",
+  "11101",
+  "00001",
+  "01111",
+  "0000G"
+];
+
+let playerPos = { x: 0, y: 0 };
+
+function loadMaze() {
+  document.getElementById("card").innerHTML = `
+    <h1>Level 2 🧩</h1>
+    <p>Use arrow keys to guide the heart to me 💘</p>
+    <div class="maze" id="maze"></div>
+  `;
+  renderMaze();
+  document.addEventListener("keydown", movePlayer);
+}
+
+function renderMaze() {
+  const maze = document.getElementById("maze");
+  maze.innerHTML = "";
+
+  mazeLayout.forEach((row, y) => {
+    [...row].forEach((cell, x) => {
+      const div = document.createElement("div");
+      div.classList.add("cell");
+
+      if (cell === "1") div.classList.add("wall");
+      if (cell === "P") {
+        div.classList.add("player");
+        div.textContent = "❤️";
+        playerPos = { x, y };
+      }
+      if (cell === "G") {
+        div.classList.add("goal");
+        div.textContent = "💌";
+      }
+
+      maze.appendChild(div);
+    });
+  });
+}
+
+function movePlayer(e) {
+  const moves = {
+    ArrowUp: { x: 0, y: -1 },
+    ArrowDown: { x: 0, y: 1 },
+    ArrowLeft: { x: -1, y: 0 },
+    ArrowRight: { x: 1, y: 0 }
+  };
+
+  if (!moves[e.key]) return;
+
+  const newX = playerPos.x + moves[e.key].x;
+  const newY = playerPos.y + moves[e.key].y;
+
+  const target = mazeLayout[newY]?.[newX];
+  if (!target || target === "1") return;
+
+  mazeLayout[playerPos.y] =
+    mazeLayout[playerPos.y].substring(0, playerPos.x) + "0" +
+    mazeLayout[playerPos.y].substring(playerPos.x + 1);
+
+  if (target === "G") {
+    finalScreen();
+    document.removeEventListener("keydown", movePlayer);
+    return;
+  }
+
+  mazeLayout[newY] =
+    mazeLayout[newY].substring(0, newX) + "P" +
+    mazeLayout[newY].substring(newX + 1);
+
+  renderMaze();
+}
+
+/* ========= FINAL SCREEN ========= */
+function finalScreen() {
+  document.getElementById("card").innerHTML = `
+    <h1>💖 You made it!</h1>
+    <p>You unlocked every level of my heart.</p>
+    <h2>Will you be my Valentine? 💘</h2>
+    <button onclick="yes()">YES ❤️</button>
+  `;
+}
+
+function yes() {
+  document.getElementById("card").innerHTML = `
+    <h1>YAYYYY 🎉💞</h1>
+    <p>Best decision ever.</p>
+    <p>Happy Valentine’s Day ❤️</p>
+  `;
+}
+</script>
+
+</body>
+</html>
